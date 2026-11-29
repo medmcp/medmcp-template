@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Tools can declare their effect (read-only, writes new files, destructive) with one registration argument, `**tool_effect(...)`; MedMCP shows it on the approval card. Needs `mcp>=1.19`.
 - Release tags: pushing `vX.Y.Z` builds the image and publishes `:X.Y.Z` and `:X.Y` (multi-arch) without moving `:main`; CONTRIBUTING has the release steps.
+- Releases: a tag is checked against `pyproject.toml` and CHANGELOG before any image is built, moves `:latest`, is signed (Sigstore keyless) and gets a GitHub Release with its CHANGELOG section; the image and the MCP handshake report the stack's version. Before, the server reported the mcp library's version and a mistyped tag still published images.
 
 ### Fixed
 
