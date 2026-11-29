@@ -14,10 +14,15 @@ import anyio
 from mcp.server.fastmcp import FastMCP
 from mcp.server.stdio import stdio_server
 
+from medmcp_template import __version__
 from medmcp_template.effects import tool_effect
 from medmcp_template.tools.example import add_numbers
 
 mcp = FastMCP("medmcp-template")
+
+# Report this stack's own version in the MCP handshake (serverInfo.version). FastMCP
+# takes no version argument and otherwise reports the mcp library's version.
+mcp._mcp_server.version = __version__  # pyright: ignore[reportPrivateUsage]
 
 # Register tools here — one add_tool call per domain tool, each with its effect
 # ("read_only", "writes_new" or "destructive"; see effects.py) for the approval card.

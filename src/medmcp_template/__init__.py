@@ -5,4 +5,11 @@ repo from the template. See the top-level ``README.md`` and
 ``scripts/rename.sh`` for the rename workflow.
 """
 
-__version__ = "0.0.0"
+from importlib.metadata import PackageNotFoundError, version
+
+# pyproject.toml is the only place the version is written; this reads it back
+# from the installed distribution (as the core does with medmcp.__version__).
+try:
+    __version__ = version("medmcp-template")
+except PackageNotFoundError:  # a source tree that is not installed
+    __version__ = "0.0.0+local"
