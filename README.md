@@ -121,6 +121,54 @@ listed in `scripts/shared-files.txt`. The **Template drift** workflow reports wh
 one of them diverges; `./scripts/sync-from-template.sh` pulls them back. A change
 that belongs in every stack goes in the template, not here.
 
+### Where outputs go
+
+`src/medmcp_stack/outputs.py` (shared with every stack, standard library only)
+implements the MedMCP output convention. Tools call it instead of choosing
+folders themselves; an `output` the user gives always wins.
+
+| Output | Default location |
+|---|---|
+| Image result (mask, segmentation, registered image) | next to the source: `<stem>_[space-<space>_]desc-<method>_<kind><ext>` |
+| …from a BIDS dataset | `<bids_root>/derivatives/<stack>/sub-*/[ses-*/]<datatype>/`, same name |
+| Tables, plots, selections, statistics | `<data>/results/medmcp/<stack>/`; `<data>` = nearest ancestor with a `.medmcp/` dataset index, else the input's folder |
+| Licences, model weights, job files | `<workspace>/.medmcp-workspace/{licenses,models,jobs/<stack>}/` |
+
+Every derived file gets a JSON sidecar (same name, `.json`) with the stack,
+version, tool, method, parameters, UTC time, inputs (size, mtime, SHA-256 below
+2 GB) and BIDS `GeneratedBy`/`Sources`, under a `"medmcp"` key.
+
+```python
+from medmcp_stack.outputs import image_output_path, write_sidecar, inputs_unchanged
+
+out = image_output_path(flair, stack="medmcp-neuro-ms", method="lstai", kind="mask",
+                        output=output)          # None -> convention default
+if not (out.exists() and inputs_unchanged(out, [flair, t1])):
+    ...                                         # compute and save to `out`
+    write_sidecar(out, stack="medmcp-neuro-ms", stack_version=__version__,
+                  tool="segment_lesions", method="LST-AI", inputs=[flair, t1])
+```
+
+Also: `derived_name`, `find_bids_root`, `resolve_data_root`, `results_dir`,
+`sidecar_path`, `read_sidecar`, `is_medmcp_derived`, `guard_output`,
+`workspace_state_dir`, `licenses_dir`, `models_dir`, `jobs_dir`, `find_license`,
+`find_model`. Method, space and kind must be BIDS labels (letters and digits).
+
+When `MEDMCP_WORKSPACE` is set, any output resolving outside it (`..` and
+symlinks included) raises `OutputLocationError`; without it there is no workspace
+guard. A folder that cannot be written raises too and asks for an output folder;
+nothing is redirected silently. `find_license`/`find_model` also look in the
+legacy `<workspace>/.medmcp/` and return a note asking the user to move the file;
+they return paths only and never read a licence.
+
+To adopt it in a stack: run `./scripts/sync-from-template.sh`, then add
+`medmcp_stack` to the packages in `pyproject.toml`:
+
+```toml
+[tool.uv.build-backend]
+module-name = ["medmcp_<stack>", "medmcp_stack"]
+```
+
 ---
 
 <!-- TEMPLATE-ONLY:START -->
