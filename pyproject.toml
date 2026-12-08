@@ -32,6 +32,11 @@ dependencies = [
     # "medmcp-dicom>=0.1",  # uncomment once medmcp-dicom is available
 ]
 
+# Two top-level packages: the stack's own, and medmcp_stack, the code every stack
+# shares byte-for-byte with medmcp-template (listed in scripts/shared-files.txt).
+[tool.uv.build-backend]
+module-name = ["medmcp_template", "medmcp_stack"]
+
 [project.scripts]
 medmcp-template = "medmcp_template.server:main"
 

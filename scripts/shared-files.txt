@@ -12,7 +12,8 @@
 #
 # Deliberately NOT here, because each repo must differ:
 #   README.md, CHANGELOG.md, pyproject.toml, uv.lock, Dockerfile, justfile
-#       — stack-specific content.
+#       — stack-specific content. (pyproject.toml must still list the shared
+#         package: [tool.uv.build-backend] module-name includes "medmcp_stack".)
 #   CONTRIBUTING.md
 #       — template-derived, but scaffolding sections are stripped at rename time,
 #         so a scaffolded copy is legitimately shorter than the template's.
@@ -40,4 +41,7 @@ SECURITY.md
 .github/workflows/template-drift.yml
 scripts/shared-files.txt
 scripts/sync-from-template.sh
+src/medmcp_stack/__init__.py
+src/medmcp_stack/outputs.py
+tests/test_medmcp_stack_outputs.py
 scripts/changelog_section.py
