@@ -123,6 +123,7 @@ def test_result_name() -> None:
     """Result name."""
     assert o.result_name("cox edss6", ".csv") == "cox-edss6.csv"
     assert o.result_name("cox_edss6", "csv") == "cox_edss6.csv"
+    assert o.result_name("figures", "") == "figures"
     assert (
         o.result_name("lesion-volumes", ".csv", source="/d/p01/FLAIR.nii.gz")
         == "FLAIR_lesion-volumes.csv"
