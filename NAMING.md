@@ -27,7 +27,8 @@ package as `_outputs.py` and calls it. Change the module here, bump its
 │       ├── T1w_desc-hdbet_space-MNI152_desc-ants.nii.gz    then registered
 │       └── T1w_to-MNI152_desc-ants_xfm.mat                 its transform
 └── results/medmcp/                    everything else
-    ├── cohort/cohort_filtered.csv     (+ .json)
+    ├── neuro-ms/BraTS/patient01/FLAIR_lstai_lesion-stats.csv   one case: its folders
+    ├── cohort/cohort_filtered.csv     (+ .json)                  a group: directly
     └── stats/cox_edss6.csv            (+ .json)
               correlation.pdf          (+ .json)
 ```
@@ -45,8 +46,11 @@ package as `_outputs.py` and calls it. Change the module here, bump its
    data drive) sends them to `results/medmcp/derived/<the source folder's path>`,
    and the tool says so.
 3. **Everything else goes to `results/medmcp/<stack>/`**: tables, measurements,
-   plots, reports, exports. One case's results carry the source stem
-   (`FLAIR_lesion-volumes.csv`); a group's do not (`cox_edss6.csv`).
+   plots, reports, exports. A group's results go there directly
+   (`cox_edss6.csv`). One case's results go under the same folders as their
+   source and carry its stem
+   (`results/medmcp/neuro-ms/BraTS/patient01/FLAIR_lesion-volumes.csv`), so cases
+   whose files share a name never overwrite each other.
 4. **Every output gets a `.json` sidecar** with BIDS-derivative keys: `Sources`,
    `GeneratedBy` (stack, tool, version), `Parameters`, `Created`. A sidecar that
    is already there (dcm2niix's) is extended, not replaced. A result that is
@@ -106,7 +110,7 @@ def segment_lesions(flair_path: Path, output_dir: Path | None = None) -> dict[st
 |---|---|
 | `derived_path(source, desc=…, suffix=…, label=…, space=…, output_dir=…, filename=…)` | one image derivative |
 | `derived_set_folder(source, desc=…, output_dir=…)` | a folder for a set of derivatives |
-| `result_path(stack, what, ext, source=…, output_dir=…, filename=…)` | a table, plot, report |
+| `result_path(stack, what, ext, source=…, output_dir=…, filename=…)` | a table, plot, report (with `source`: one case's, under its folders) |
 | `write_sidecar(path, stack=…, tool=…, sources=…, parameters=…)` | the sidecar of any output |
 | `write_label_table(dseg_path, {1: "liver", …})` | the label names of a label map |
 | `state_dir("models", "flames", legacy=[legacy_state("models", "flames")])` | workspace state, moved from its old place |

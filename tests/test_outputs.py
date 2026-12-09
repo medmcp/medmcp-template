@@ -204,6 +204,25 @@ def test_results(ws: Path) -> None:
     assert mine == ws / "mine" / "a.csv"
 
 
+def test_case_results_keep_their_folders(ws: Path) -> None:
+    """Two cases with the same file name get their own result files."""
+    a = _touch(ws / "BraTS" / "patient01" / "FLAIR.nii.gz")
+    b = _touch(ws / "BraTS" / "patient02" / "FLAIR.nii.gz")
+    out_a = o.result_path("neuro-ms", "lesion-stats", ".csv", source=a)
+    out_b = o.result_path("neuro-ms", "lesion-stats", ".csv", source=b)
+    root = ws / "results" / "medmcp" / "neuro-ms" / "BraTS"
+    assert out_a == root / "patient01" / "FLAIR_lesion-stats.csv"
+    assert out_b == root / "patient02" / "FLAIR_lesion-stats.csv"
+    assert out_a.parent.is_dir()
+    series = ws / "CT" / "LIDC-0004"
+    _touch(series / "1.dcm")
+    assert o.result_path("dicom", "summary", ".json", source=series) == (
+        ws / "results" / "medmcp" / "dicom" / "CT" / "LIDC-0004_summary.json"
+    )
+    named = o.result_path("neuro-ms", "lesion-stats", ".csv", source=a, output_dir=ws / "mine")
+    assert named == ws / "mine" / "FLAIR_lesion-stats.csv"
+
+
 def test_results_without_a_workspace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Results without a workspace."""
     monkeypatch.delenv("MEDMCP_WORKSPACE", raising=False)
