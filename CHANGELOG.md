@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `_outputs.source_stem` drops a trailing `_` or `-`, so dcm2niix's `3000534_.nii.gz` gives `3000534_desc-totalseg_dseg.nii.gz` instead of `3000534__desc-…`.
 - Dependencies: `mcp` is held below 2.0; a host install (`uv tool install`) otherwise picked up mcp 2, which no longer has FastMCP.
 - `server.py`: worker processes are spawned instead of forked, and only JSON-RPC
   reaches stdout. A worker forked from the server (nnU-Net preprocessing,

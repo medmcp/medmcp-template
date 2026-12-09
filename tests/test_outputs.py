@@ -72,6 +72,17 @@ def test_entity_value(value: str, expected: str) -> None:
     assert o.entity_value(value) == expected
 
 
+def test_a_trailing_separator_is_not_doubled(tmp_path: Path) -> None:
+    """dcm2niix's ``3000534_.nii.gz`` gives ``3000534_desc-…``, not ``3000534__desc-…``."""
+    assert o.source_stem(tmp_path / "3000534_.nii.gz") == "3000534"
+    assert (
+        o.derived_name(tmp_path / "3000534_.nii.gz", desc="totalseg", suffix="dseg")
+        == "3000534_desc-totalseg_dseg.nii.gz"
+    )
+    assert o.source_stem(tmp_path / "scan-.nii.gz") == "scan"
+    assert o.source_stem(tmp_path / "___.nii.gz") == "___"
+
+
 def test_entity_value_needs_letters() -> None:
     """Entity value needs letters."""
     with pytest.raises(ValueError):
