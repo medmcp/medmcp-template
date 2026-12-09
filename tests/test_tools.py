@@ -4,6 +4,8 @@ Pattern for testing MCP tools: call the plain Python function directly.
 No MCP server or subprocess needed — tools are just annotated functions.
 """
 
+from pathlib import Path
+
 import pytest
 
 from medmcp_template.tools.example import add_numbers, process_image
@@ -24,11 +26,16 @@ def test_add_numbers_zero() -> None:
     assert add_numbers(0.0, 0.0) == {"result": 0.0}
 
 
-def test_process_image_workspace_confinement(tmp_path: pytest.TempPathFactory) -> None:
-    """Output files must not escape the workspace directory.
-
-    Implement this test once process_image is implemented:
-    verify that all outputs lie under output_dir.
-    """
-    with pytest.raises(NotImplementedError):
-        process_image(tmp_path / "input.nii.gz", tmp_path / "output")  # type: ignore[arg-type]
+def test_process_image_follows_the_convention(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The example writes beside its input, with a sidecar, or into a named folder."""
+    monkeypatch.setenv("MEDMCP_WORKSPACE", str(tmp_path))
+    src = tmp_path / "p01" / "T1w.nii.gz"
+    src.parent.mkdir()
+    src.write_bytes(b"x")
+    result = process_image(src)
+    assert result["output_path"] == str(tmp_path / "p01" / "T1w_desc-example.nii.gz")
+    assert result["sidecar_path"] == str(tmp_path / "p01" / "T1w_desc-example.json")
+    named = process_image(src, tmp_path / "mine")
+    assert named["output_path"] == str(tmp_path / "mine" / "T1w_desc-example.nii.gz")

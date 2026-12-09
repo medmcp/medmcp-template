@@ -20,8 +20,10 @@ compatibility: Requires the medmcp-template MCP server (console script medmcp-te
 
 ## Gotchas
 
-- **Workspace confinement**: All output paths must be within the agreed workspace
-  directory passed as `output_dir`. Never write outside it.
+- **Where results go**: leave `output_dir` empty unless the user named a folder.
+  The tools then follow MedMCP's file convention (masks and other image
+  derivatives beside their source, tables and plots in `results/medmcp/<stack>/`)
+  and return the paths they wrote; pass those paths on, never rebuild them.
 - **No PHI in responses**: Do not log, display, or forward patient identifiers.
   Describe files by characteristics (modality, dimensions, transfer syntax) only.
 - **Optional keys**: Tools return plain dicts. Parse keys explicitly — do not assume
