@@ -139,7 +139,10 @@ def detect_workspace_mount(mountinfo: Path = Path("/proc/self/mountinfo")) -> Pa
             mount_point == p or mount_point.startswith(p + "/") for p in _SYSTEM_MOUNT_PREFIXES
         ):
             continue
-        if not Path(mount_point).is_dir():
+        try:
+            if not Path(mount_point).is_dir():
+                continue
+        except OSError:  # another user's mount: not ours, and not the workspace
             continue
         candidates.append(mount_point.rstrip("/"))
     top = sorted(

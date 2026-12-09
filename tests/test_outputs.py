@@ -334,3 +334,25 @@ def test_detect_workspace_mount(tmp_path: Path) -> None:
         f"4 3 0:4 / {ws}/data ro - ext4 /dev/sdb ro\n"
     )
     assert o.detect_workspace_mount(info) == ws
+
+
+def test_detect_workspace_mount_skips_unreadable_mounts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A mount that cannot even be looked at (another user's) is skipped, not fatal."""
+    ws = tmp_path / "ws"
+    ws.mkdir()
+    info = tmp_path / "mountinfo"
+    info.write_text(
+        f"3 1 0:3 / {ws} rw - ext4 /dev/sda rw\n"
+        "4 1 0:4 / /home/other/private rw - ext4 /dev/sdb rw\n"
+    )
+    real_is_dir = Path.is_dir
+
+    def is_dir(self: Path) -> bool:
+        if str(self).startswith("/home/other"):
+            raise PermissionError(13, "Permission denied", str(self))
+        return real_is_dir(self)
+
+    monkeypatch.setattr(Path, "is_dir", is_dir)
+    assert o.detect_workspace_mount(info) == ws
